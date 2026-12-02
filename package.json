@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite --host 0.0.0.0",
+    "dev:full": "concurrently -k -n API,WEB \"node server/index.js\" \"vite --host 0.0.0.0\"",
     "build": "vite build",
     "preview": "vite preview --host 0.0.0.0",
     "start": "node server/index.js",
@@ -16,10 +17,12 @@
   "dependencies": {
     "@capacitor/android": "^9.0.0",
     "@capacitor/core": "^9.0.0",
+    "cors": "^2.8.5",
     "express": "^5.1.0"
   },
   "devDependencies": {
     "@capacitor/cli": "^9.0.0",
+    "concurrently": "^9.1.2",
     "vite": "^7.0.0"
   }
 }
