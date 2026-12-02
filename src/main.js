@@ -1,7 +1,7 @@
 import "./styles.css";
 
 const app = document.querySelector("#app");
-const API_BASE = (import.meta.env.VITE_API_BASE_URL || "").replace(/\\/$/, "");
+const API_BASE = (import.meta.env.VITE_API_BASE_URL || "").replace(/\/+$/, "");
 
 const state = {
   mode: "chat",
