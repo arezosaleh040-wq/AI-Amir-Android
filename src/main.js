@@ -1,0 +1,194 @@
+import "./styles.css";
+
+const app = document.querySelector("#app");
+
+const state = {
+  mode: "chat",
+  busy: false,
+  messages: [
+    {
+      role: "assistant",
+      text: "سلام! من AI AMIR هستم. فعلاً پوستهٔ اولیه آماده شده؛ اتصال موتور هوش مصنوعی در مرحلهٔ بعد انجام می‌شود."
+    }
+  ]
+};
+
+const modes = [
+  { id: "chat", label: "گفت‌وگو", icon: "✦" },
+  { id: "image", label: "ساخت تصویر", icon: "▧" },
+  { id: "video", label: "ساخت ویدئو", icon: "▶" }
+];
+
+function render() {
+  app.innerHTML = `
+    <div class="shell">
+      <header class="topbar">
+        <a class="brand" href="#" aria-label="AI AMIR">
+          <span class="brand-mark">A</span>
+          <span><strong>AI AMIR</strong><small>دستیار هوشمند فارسی</small></span>
+        </a>
+        <div class="status"><i></i><span>نسخهٔ اولیه</span></div>
+      </header>
+
+      <main>
+        <section class="hero">
+          <div class="eyebrow"><span>✧</span> یک همراه برای فکرهای بزرگ</div>
+          <h1>سلام، چه کاری <em>انجام بدیم؟</em></h1>
+          <p>گفت‌وگو، ایده‌پردازی، کدنویسی و ابزارهای خلاقانه؛ همه در یک فضای فارسی.</p>
+        </section>
+
+        <nav class="mode-tabs" aria-label="نوع ابزار">
+          ${modes.map((item) => `
+            <button class="mode-tab ${state.mode === item.id ? "active" : ""}" data-mode="${item.id}">
+              <span>${item.icon}</span>${item.label}
+            </button>
+          `).join("")}
+        </nav>
+
+        <section class="workspace">
+          <div class="workspace-head">
+            <div>
+              <span class="mini-label">AI AMIR STUDIO</span>
+              <h2>${state.mode === "chat" ? "گفت‌وگوی هوشمند" : state.mode === "image" ? "آزمایشگاه تصویر" : "استودیوی ویدئو"}</h2>
+            </div>
+            <span class="quota">سهمیه: پس از اتصال سرویس</span>
+          </div>
+
+          ${state.mode === "chat" ? renderChat() : renderMedia()}
+        </section>
+
+        <section class="principles">
+          <div><b>۱</b><span><strong>فارسی‌محور</strong><small>رابط و تجربهٔ کاملاً فارسی</small></span></div>
+          <div><b>۲</b><span><strong>آمادهٔ اندروید</strong><small>یک کد برای وب و APK</small></span></div>
+          <div><b>۳</b><span><strong>امن و ماژولار</strong><small>کلیدها فقط روی سرور</small></span></div>
+        </section>
+      </main>
+      <footer>AI AMIR <span>•</span> ساخته‌شده برای یادگیری و خلاقیت</footer>
+    </div>
+  `;
+
+  app.querySelectorAll("[data-mode]").forEach((button) => {
+    button.addEventListener("click", () => {
+      state.mode = button.dataset.mode;
+      render();
+    });
+  });
+
+  if (state.mode === "chat") {
+    app.querySelector("#send-button")?.addEventListener("click", sendChat);
+    app.querySelector("#chat-input")?.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" && !event.shiftKey) {
+        event.preventDefault();
+        sendChat();
+      }
+    });
+  } else {
+    app.querySelector("#media-button")?.addEventListener("click", sendMedia);
+  }
+}
+
+function renderChat() {
+  return `
+    <div class="messages" id="messages">
+      ${state.messages.map((message) => `
+        <article class="message ${message.role}">
+          <span class="avatar">${message.role === "assistant" ? "A" : "شما"}</span>
+          <p>${escapeHtml(message.text)}</p>
+        </article>
+      `).join("")}
+    </div>
+    <div class="composer">
+      <textarea id="chat-input" rows="2" placeholder="پیامت را اینجا بنویس..."></textarea>
+      <button id="send-button" class="send-button" ${state.busy ? "disabled" : ""}>ارسال <span>↑</span></button>
+    </div>
+    <p class="hint">برای رفتن به خط بعد، از Shift + Enter استفاده کن.</p>
+  `;
+}
+
+function renderMedia() {
+  const isImage = state.mode === "image";
+  return `
+    <div class="media-empty">
+      <div class="media-art">${isImage ? "✧" : "▶"}</div>
+      <h3>${isImage ? "ایده‌ات را به تصویر تبدیل کن" : "برای ایده‌ات یک ویدئو بساز"}</h3>
+      <p>${isImage
+        ? "سبک، فضا، رنگ‌ها و جزئیات تصویر دلخواهت را توصیف کن."
+        : "صحنه، حرکت دوربین، حال‌وهوا و مدت ویدئوی موردنظرت را شرح بده."}</p>
+      <textarea id="media-prompt" rows="3" placeholder="${isImage ? "مثلاً: یک شهر شناور آینده‌نگر در آسمان، با نورهای آبی و بنفش..." : "مثلاً: نمای سینمایی از یک شهر آینده‌نگر هنگام طلوع، حرکت آرام دوربین..."}"></textarea>
+      <button id="media-button" class="send-button media-action">ثبت ایده <span>✦</span></button>
+      <small class="service-note">این بخش در طراحی برنامه پیش‌بینی شده؛ اتصال سرویس تولید رسانه هنوز انجام نشده است.</small>
+    </div>
+  `;
+}
+
+async function sendChat() {
+  const input = app.querySelector("#chat-input");
+  const text = input?.value.trim();
+  if (!text || state.busy) return;
+
+  state.messages.push({ role: "user", text });
+  state.busy = true;
+  render();
+
+  try {
+    const response = await fetch("/api/chat", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ message: text })
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.message || "اتصال به سرویس هوش مصنوعی برقرار نشد.");
+    state.messages.push({ role: "assistant", text: data.reply || "پاسخی دریافت نشد." });
+  } catch (error) {
+    state.messages.push({
+      role: "assistant",
+      text: error.message || "فعلاً سرور در دسترس نیست. پس از اتصال موتور هوش مصنوعی دوباره امتحان کن."
+    });
+  } finally {
+    state.busy = false;
+    render();
+    const messages = app.querySelector("#messages");
+    if (messages) messages.scrollTop = messages.scrollHeight;
+  }
+}
+
+async function sendMedia() {
+  const input = app.querySelector("#media-prompt");
+  const prompt = input?.value.trim();
+  if (!prompt) {
+    input?.focus();
+    return;
+  }
+  const endpoint = state.mode === "image" ? "/api/media/image" : "/api/media/video";
+  const button = app.querySelector("#media-button");
+  button.disabled = true;
+  button.textContent = "در حال بررسی...";
+  try {
+    const response = await fetch(endpoint, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ prompt })
+    });
+    const data = await response.json().catch(() => ({}));
+    window.alert(data.message || "سرویس تولید رسانه هنوز متصل نشده است.");
+  } catch {
+    window.alert("ارتباط با سرور برقرار نشد.");
+  } finally {
+    button.disabled = false;
+    button.innerHTML = 'ثبت ایده <span>✦</span>';
+  }
+}
+
+function escapeHtml(value) {
+  return String(value).replace(/[&<>"']/g, (char) => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  })[char]);
+}
+
+render();
+
+if ("serviceWorker" in navigator && import.meta.env.PROD) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("/sw.js").catch(() => {});
+  });
+}
