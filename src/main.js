@@ -135,7 +135,7 @@ async function sendChat() {
     const response = await fetch(`${API_BASE}/api/chat`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ message: text })
+      body: JSON.stringify({ message: text, history: state.messages.slice(-16).map(({ role, text }) => ({ role, text })) })
     });
     const data = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(data.message || "اتصال به سرویس هوش مصنوعی برقرار نشد.");
