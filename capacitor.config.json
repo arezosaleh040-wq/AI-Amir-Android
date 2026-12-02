@@ -1,0 +1,6 @@
+{
+  "appId": "com.aimir.android",
+  "appName": "AI AMIR",
+  "webDir": "dist",
+  "bundledWebRuntime": false
+}
