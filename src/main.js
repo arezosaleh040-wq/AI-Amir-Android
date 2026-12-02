@@ -9,7 +9,7 @@ const state = {
   messages: [
     {
       role: "assistant",
-      text: "سلام! من AI AMIR هستم. فعلاً پوستهٔ اولیه آماده شده؛ اتصال موتور هوش مصنوعی در مرحلهٔ بعد انجام می‌شود."
+      text: "سلام! من AI AMIR هستم. پیام‌هایت را بنویس تا بعد از اتصال امن موتور هوش مصنوعی پاسخ بدهم."
     }
   ]
 };
@@ -143,7 +143,7 @@ async function sendChat() {
   } catch (error) {
     state.messages.push({
       role: "assistant",
-      text: error.message || "فعلاً سرور در دسترس نیست. پس از اتصال موتور هوش مصنوعی دوباره امتحان کن."
+      text: error.message || "فعلاً سرور در دسترس نیست؛ کمی بعد دوباره امتحان کن."
     });
   } finally {
     state.busy = false;
