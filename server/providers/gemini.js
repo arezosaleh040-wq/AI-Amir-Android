@@ -4,10 +4,10 @@ function normalizeHistory(message, history = [], maxChars = 12000) {
   const clean = Array.isArray(history)
     ? history
         .filter((item) => item && (item.role === "user" || item.role === "assistant") && typeof item.text === "string" && item.text.trim())
-        .slice(-16)
+        .slice(-8)
         .map((item) => ({
           role: item.role === "assistant" ? "model" : "user",
-          parts: [{ text: item.text.slice(0, maxChars) }]
+          parts: [{ text: item.text.slice(-Math.min(maxChars, 6000)) }]
         }))
     : [];
   if (!clean.length || clean[clean.length - 1].role !== "user") {
