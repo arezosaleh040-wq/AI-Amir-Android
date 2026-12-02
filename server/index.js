@@ -11,14 +11,18 @@ const allowedOrigins = (process.env.CORS_ORIGINS || "")
   .split(",")
   .map((origin) => origin.trim())
   .filter(Boolean);
+const textModel = process.env.AI_TEXT_MODEL || "gemini-3.5-flash";
+const maxMessageChars = Number(process.env.MAX_MESSAGE_CHARS || 12000);
 
 app.disable("x-powered-by");
-app.use(cors({
-  origin(origin, callback) {
-    if (!origin || allowedOrigins.includes(origin)) return callback(null, true);
-    return callback(new Error("Origin is not allowed by CORS"));
-  }
-}));
+if (allowedOrigins.length) {
+  app.use(cors({
+    origin(origin, callback) {
+      if (!origin || allowedOrigins.includes(origin)) return callback(null, true);
+      return callback(new Error("Origin is not allowed by CORS"));
+    }
+  }));
+}
 app.use(express.json({ limit: "2mb" }));
 
 app.get("/api/health", (_req, res) => {
@@ -27,24 +31,100 @@ app.get("/api/health", (_req, res) => {
     app: "AI AMIR",
     apiVersion: 1,
     services: {
-      chat: "provider-not-configured",
+      chat: process.env.GEMINI_API_KEY ? "configured" : "needs-server-api-key",
       image: "provider-not-configured",
       video: "provider-not-configured"
     }
   });
 });
 
-// Provider adapters will be connected here. API keys must remain server-side.
-app.post("/api/chat", (req, res) => {
-  if (typeof req.body?.message !== "string" || !req.body.message.trim()) {
+app.post("/api/chat", async (req, res) => {
+  const message = typeof req.body?.message === "string" ? req.body.message.trim() : "";
+  if (!message) {
     return res.status(400).json({ error: "INVALID_MESSAGE", message: "متن پیام خالی است." });
   }
-  return res.status(503).json({
-    error: "AI_PROVIDER_NOT_CONFIGURED",
-    message: "موتور گفت‌وگو هنوز به سرور وصل نشده است."
-  });
+  if (message.length > maxMessageChars) {
+    return res.status(413).json({
+      error: "MESSAGE_TOO_LONG",
+      message: "پیام خیلی طولانی است؛ لطفاً آن را کوتاه‌تر کن."
+    });
+  }
+  if (!process.env.GEMINI_API_KEY) {
+    return res.status(503).json({
+      error: "AI_PROVIDER_NOT_CONFIGURED",
+      message: "کلید موتور هوش مصنوعی هنوز در تنظیمات امن سرور قرار نگرفته است."
+    });
+  }
+
+  const suppliedHistory = Array.isArray(req.body?.history) ? req.body.history : [];
+  const history = suppliedHistory
+    .filter((item) =>
+      item &&
+      (item.role === "user" || item.role === "assistant") &&
+      typeof item.text === "string" &&
+      item.text.trim()
+    )
+    .slice(-16)
+    .map((item) => ({
+      role: item.role === "assistant" ? "model" : "user",
+      parts: [{ text: item.text.slice(0, maxMessageChars) }]
+    }));
+
+  if (!history.length || history[history.length - 1].role !== "user") {
+    history.push({ role: "user", parts: [{ text: message }] });
+  }
+
+  try {
+    const upstream = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(textModel)}:generateContent`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-goog-api-key": process.env.GEMINI_API_KEY
+        },
+        body: JSON.stringify({
+          contents: history,
+          generationConfig: { temperature: 0.7, maxOutputTokens: 2048 }
+        }),
+        signal: AbortSignal.timeout(45000)
+      }
+    );
+
+    const payload = await upstream.json().catch(() => ({}));
+    if (!upstream.ok) {
+      console.error("Gemini API request failed:", upstream.status, payload?.error?.status || "");
+      return res.status(upstream.status === 429 ? 429 : 502).json({
+        error: upstream.status === 429 ? "PROVIDER_QUOTA_REACHED" : "AI_PROVIDER_ERROR",
+        message: upstream.status === 429
+          ? "سهمیهٔ فعلی هوش مصنوعی پر شده است؛ بعداً دوباره امتحان کن."
+          : "ارتباط با موتور هوش مصنوعی ناموفق بود. تنظیمات سرور را بررسی کن."
+      });
+    }
+
+    const reply = (payload.candidates?.[0]?.content?.parts || [])
+      .map((part) => typeof part.text === "string" ? part.text : "")
+      .join("")
+      .trim();
+
+    if (!reply) {
+      return res.status(502).json({
+        error: "EMPTY_AI_RESPONSE",
+        message: "این بار پاسخی دریافت نشد؛ دوباره امتحان کن."
+      });
+    }
+    return res.json({ reply, model: textModel });
+  } catch (error) {
+    console.error("AI request error:", error?.name || "UnknownError");
+    return res.status(502).json({
+      error: "AI_CONNECTION_FAILED",
+      message: "اتصال به موتور هوش مصنوعی برقرار نشد؛ اتصال اینترنت سرور را بررسی کن."
+    });
+  }
 });
 
+// Image and video provider adapters will be added separately.
+// No mock images or videos are returned from these endpoints.
 app.post("/api/media/image", (req, res) => {
   if (typeof req.body?.prompt !== "string" || !req.body.prompt.trim()) {
     return res.status(400).json({ error: "INVALID_PROMPT", message: "توضیح تصویر خالی است." });
