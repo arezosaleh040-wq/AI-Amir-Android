@@ -1,0 +1,19 @@
+{
+  "name": "AI AMIR",
+  "short_name": "AI AMIR",
+  "description": "دستیار هوشمند فارسی",
+  "lang": "fa",
+  "dir": "rtl",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#080c17",
+  "theme_color": "#090d18",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
