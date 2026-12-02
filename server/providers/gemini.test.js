@@ -29,6 +29,9 @@ test("Gemini adapter sends recent chat history and returns the model reply", asy
     assert.equal(captured.options.headers["x-goog-api-key"], "test-key");
     const body = JSON.parse(captured.options.body);
     assert.equal(body.contents.at(-1).parts[0].text, "سلام");
+    assert.match(body.systemInstruction.parts[0].text, /AI AMIR/);
+    assert.equal(body.generationConfig.maxOutputTokens, 768);
+    assert.equal(body.generationConfig.temperature, 0.5);
   } finally {
     globalThis.fetch = originalFetch;
   }
