@@ -1,0 +1,25 @@
+name: Verify AI AMIR
+
+on:
+  push:
+    branches: [main, android-setup]
+  pull_request:
+    branches: [main]
+
+jobs:
+  web-build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install dependencies
+        run: npm install
+      - name: Check server syntax
+        run: npm run check
+      - name: Build web app
+        run: npm run build
