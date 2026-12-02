@@ -56,9 +56,15 @@ function render() {
     render();
   }));
   if (state.mode === "chat") {
-    app.querySelector("#send-button")?.addEventListener("click", sendChat);
+    app.querySelector("#chat-form")?.addEventListener("submit", (event) => {
+      event.preventDefault();
+      sendChat();
+    });
     app.querySelector("#chat-input")?.addEventListener("keydown", (event) => {
-      if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); sendChat(); }
+      if (event.key === "Enter" && !event.shiftKey) {
+        event.preventDefault();
+        app.querySelector("#chat-form")?.requestSubmit();
+      }
     });
   } else {
     app.querySelector("#media-button")?.addEventListener("click", sendMedia);
@@ -70,10 +76,10 @@ function renderChat() {
     <div class="messages" id="messages">
       ${state.messages.map((message) => `<article class="message ${message.role}"><span class="avatar">${message.role === "assistant" ? "A" : "شما"}</span><p>${escapeHtml(message.text)}</p></article>`).join("")}
     </div>
-    <div class="composer">
-      <textarea id="chat-input" rows="2" placeholder="پیامت را اینجا بنویس..." ${state.busy ? "disabled" : ""}></textarea>
-      <button id="send-button" class="send-button" ${state.busy ? "disabled" : ""}>ارسال <span>↑</span></button>
-    </div>
+    <form class="composer" id="chat-form">
+      <textarea id="chat-input" name="message" rows="2" maxlength="12000" aria-label="متن پیام" autocomplete="off" placeholder="پیامت را اینجا بنویس..." ${state.busy ? "disabled" : ""}></textarea>
+      <button id="send-button" class="send-button" type="submit" ${state.busy ? "disabled" : ""}>ارسال <span>↑</span></button>
+    </form>
     <p class="hint">برای خط بعد Shift + Enter را بزن. رمزها و اطلاعات محرمانه را در چت وارد نکن.</p>`;
 }
 
