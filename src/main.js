@@ -1,6 +1,7 @@
 import "./styles.css";
 
 const app = document.querySelector("#app");
+const API_BASE = (import.meta.env.VITE_API_BASE_URL || "").replace(/\\/$/, "");
 
 const state = {
   mode: "chat",
@@ -131,7 +132,7 @@ async function sendChat() {
   render();
 
   try {
-    const response = await fetch("/api/chat", {
+    const response = await fetch(`${API_BASE}/api/chat`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ message: text })
@@ -164,7 +165,7 @@ async function sendMedia() {
   button.disabled = true;
   button.textContent = "در حال بررسی...";
   try {
-    const response = await fetch(endpoint, {
+    const response = await fetch(`${API_BASE}${endpoint}`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ prompt })
