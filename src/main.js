@@ -7,10 +7,7 @@ const state = {
   mode: "chat",
   busy: false,
   messages: [
-    {
-      role: "assistant",
-      text: "سلام! من AI AMIR هستم. پیام‌هایت را بنویس تا بعد از اتصال امن موتور هوش مصنوعی پاسخ بدهم."
-    }
+    { role: "assistant", text: "سلام! من AI AMIR هستم. پیام‌هایت را بنویس تا بعد از اتصال امن موتور هوش مصنوعی پاسخ بدهم." }
   ]
 };
 
@@ -30,34 +27,22 @@ function render() {
         </a>
         <div class="status"><i></i><span>نسخهٔ اولیه</span></div>
       </header>
-
       <main>
         <section class="hero">
           <div class="eyebrow"><span>✧</span> یک همراه برای فکرهای بزرگ</div>
           <h1>سلام، چه کاری <em>انجام بدیم؟</em></h1>
           <p>گفت‌وگو، ایده‌پردازی، کدنویسی و ابزارهای خلاقانه؛ همه در یک فضای فارسی.</p>
         </section>
-
         <nav class="mode-tabs" aria-label="نوع ابزار">
-          ${modes.map((item) => `
-            <button class="mode-tab ${state.mode === item.id ? "active" : ""}" data-mode="${item.id}">
-              <span>${item.icon}</span>${item.label}
-            </button>
-          `).join("")}
+          ${modes.map((item) => `<button class="mode-tab ${state.mode === item.id ? "active" : ""}" data-mode="${item.id}"><span>${item.icon}</span>${item.label}</button>`).join("")}
         </nav>
-
         <section class="workspace">
           <div class="workspace-head">
-            <div>
-              <span class="mini-label">AI AMIR STUDIO</span>
-              <h2>${state.mode === "chat" ? "گفت‌وگوی هوشمند" : state.mode === "image" ? "آزمایشگاه تصویر" : "استودیوی ویدئو"}</h2>
-            </div>
+            <div><span class="mini-label">AI AMIR STUDIO</span><h2>${state.mode === "chat" ? "گفت‌وگوی هوشمند" : state.mode === "image" ? "آزمایشگاه تصویر" : "استودیوی ویدئو"}</h2></div>
             <span class="quota">سهمیه: پس از اتصال سرویس</span>
           </div>
-
           ${state.mode === "chat" ? renderChat() : renderMedia()}
         </section>
-
         <section class="principles">
           <div><b>۱</b><span><strong>فارسی‌محور</strong><small>رابط و تجربهٔ کاملاً فارسی</small></span></div>
           <div><b>۲</b><span><strong>آمادهٔ اندروید</strong><small>یک کد برای وب و APK</small></span></div>
@@ -65,23 +50,15 @@ function render() {
         </section>
       </main>
       <footer>AI AMIR <span>•</span> ساخته‌شده برای یادگیری و خلاقیت</footer>
-    </div>
-  `;
-
-  app.querySelectorAll("[data-mode]").forEach((button) => {
-    button.addEventListener("click", () => {
-      state.mode = button.dataset.mode;
-      render();
-    });
-  });
-
+    </div>`;
+  app.querySelectorAll("[data-mode]").forEach((button) => button.addEventListener("click", () => {
+    state.mode = button.dataset.mode;
+    render();
+  }));
   if (state.mode === "chat") {
     app.querySelector("#send-button")?.addEventListener("click", sendChat);
     app.querySelector("#chat-input")?.addEventListener("keydown", (event) => {
-      if (event.key === "Enter" && !event.shiftKey) {
-        event.preventDefault();
-        sendChat();
-      }
+      if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); sendChat(); }
     });
   } else {
     app.querySelector("#media-button")?.addEventListener("click", sendMedia);
@@ -91,19 +68,13 @@ function render() {
 function renderChat() {
   return `
     <div class="messages" id="messages">
-      ${state.messages.map((message) => `
-        <article class="message ${message.role}">
-          <span class="avatar">${message.role === "assistant" ? "A" : "شما"}</span>
-          <p>${escapeHtml(message.text)}</p>
-        </article>
-      `).join("")}
+      ${state.messages.map((message) => `<article class="message ${message.role}"><span class="avatar">${message.role === "assistant" ? "A" : "شما"}</span><p>${escapeHtml(message.text)}</p></article>`).join("")}
     </div>
     <div class="composer">
-      <textarea id="chat-input" rows="2" placeholder="پیامت را اینجا بنویس..."></textarea>
+      <textarea id="chat-input" rows="2" placeholder="پیامت را اینجا بنویس..." ${state.busy ? "disabled" : ""}></textarea>
       <button id="send-button" class="send-button" ${state.busy ? "disabled" : ""}>ارسال <span>↑</span></button>
     </div>
-    <p class="hint">برای خط بعد Shift + Enter را بزن. رمزها و اطلاعات محرمانه را در چت وارد نکن.</p>
-  `;
+    <p class="hint">برای خط بعد Shift + Enter را بزن. رمزها و اطلاعات محرمانه را در چت وارد نکن.</p>`;
 }
 
 function renderMedia() {
@@ -112,63 +83,97 @@ function renderMedia() {
     <div class="media-empty">
       <div class="media-art">${isImage ? "✧" : "▶"}</div>
       <h3>${isImage ? "ایده‌ات را به تصویر تبدیل کن" : "برای ایده‌ات یک ویدئو بساز"}</h3>
-      <p>${isImage
-        ? "سبک، فضا، رنگ‌ها و جزئیات تصویر دلخواهت را توصیف کن."
-        : "صحنه، حرکت دوربین، حال‌وهوا و مدت ویدئوی موردنظرت را شرح بده."}</p>
-      <textarea id="media-prompt" rows="3" placeholder="${isImage ? "مثلاً: یک شهر شناور آینده‌نگر در آسمان، با نورهای آبی و بنفش..." : "مثلاً: نمای سینمایی از یک شهر آینده‌نگر هنگام طلوع، حرکت آرام دوربین..."}"></textarea>
+      <p>${isImage ? "سبک، فضا، رنگ‌ها و جزئیات تصویر دلخواهت را توصیف کن." : "صحنه، حرکت دوربین، حال‌وهوا و مدت ویدئوی موردنظرت را شرح بده."}</p>
+      <textarea id="media-prompt" rows="3" placeholder="${isImage ? "مثلاً: یک شهر شناور آینده‌نگر در آسمان..." : "مثلاً: نمای سینمایی از یک شهر آینده‌نگر هنگام طلوع..."}"></textarea>
       <button id="media-button" class="send-button media-action">ثبت ایده <span>✦</span></button>
-      <small class="service-note">این بخش در طراحی برنامه پیش‌بینی شده؛ اتصال سرویس تولید رسانه هنوز انجام نشده است.</small>
-    </div>
-  `;
+      <small class="service-note">اتصال سرویس تولید رسانه هنوز انجام نشده است.</small>
+    </div>`;
 }
 
 async function sendChat() {
   const input = app.querySelector("#chat-input");
-  const text = input?.value.trim();
-  if (!text || state.busy) return;
+  const messageText = input?.value.trim();
+  if (!messageText || state.busy) return;
 
-  state.messages.push({ role: "user", text });
+  state.messages.push({ role: "user", text: messageText });
+  const assistantMessage = { role: "assistant", text: "" };
+  state.messages.push(assistantMessage);
   state.busy = true;
   render();
 
+  const messages = app.querySelector("#messages");
+  const assistantBubble = messages?.lastElementChild?.querySelector("p");
+  if (assistantBubble) assistantBubble.textContent = "در حال فکر کردن…";
+  let receivedText = false;
+
   try {
-    const response = await fetch(`${API_BASE}/api/chat`, {
+    const response = await fetch(`${API_BASE}/api/chat/stream`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ message: text, history: state.messages.slice(-16).map(({ role, text }) => ({ role, text })) })
+      body: JSON.stringify({
+        message: messageText,
+        history: state.messages.slice(0, -1).slice(-16).map(({ role, text }) => ({ role, text }))
+      })
     });
-    const data = await response.json().catch(() => ({}));
-    if (!response.ok) throw new Error(data.message || "اتصال به سرویس هوش مصنوعی برقرار نشد.");
-    state.messages.push({ role: "assistant", text: data.reply || "پاسخی دریافت نشد." });
+    if (!response.ok) {
+      const data = await response.json().catch(() => ({}));
+      throw new Error(data.message || "اتصال به سرویس هوش مصنوعی برقرار نشد.");
+    }
+    if (!response.body) throw new Error("مرورگر این دستگاه پاسخ جریانی را پشتیبانی نمی‌کند.");
+
+    const reader = response.body.getReader();
+    const decoder = new TextDecoder();
+    let buffer = "";
+    while (true) {
+      const { value, done } = await reader.read();
+      buffer += decoder.decode(value || new Uint8Array(), { stream: !done });
+      const events = buffer.split(/\r?\n\r?\n/);
+      buffer = events.pop() || "";
+      for (const event of events) {
+        if (event.startsWith("event: error")) {
+          const dataLine = event.split(/\r?\n/).find((line) => line.startsWith("data:"));
+          const detail = dataLine ? JSON.parse(dataLine.slice(5).trim()) : {};
+          throw new Error(detail.message || "پاسخ قطع شد.");
+        }
+        const dataLine = event.split(/\r?\n/).find((line) => line.startsWith("data:"));
+        if (!dataLine) continue;
+        const data = JSON.parse(dataLine.slice(5).trim());
+        if (typeof data.text === "string" && data.text) {
+          if (!receivedText) {
+            assistantMessage.text = "";
+            receivedText = true;
+          }
+          assistantMessage.text += data.text;
+          if (assistantBubble) {
+            assistantBubble.textContent = assistantMessage.text;
+            messages.scrollTop = messages.scrollHeight;
+          }
+        }
+      }
+      if (done) break;
+    }
+    if (!receivedText) assistantMessage.text = "پاسخی دریافت نشد؛ دوباره امتحان کن.";
   } catch (error) {
-    state.messages.push({
-      role: "assistant",
-      text: error.message || "فعلاً سرور در دسترس نیست؛ کمی بعد دوباره امتحان کن."
-    });
+    assistantMessage.text = error.message || "فعلاً سرور در دسترس نیست؛ کمی بعد دوباره امتحان کن.";
   } finally {
     state.busy = false;
     render();
-    const messages = app.querySelector("#messages");
-    if (messages) messages.scrollTop = messages.scrollHeight;
+    const list = app.querySelector("#messages");
+    if (list) list.scrollTop = list.scrollHeight;
   }
 }
 
 async function sendMedia() {
   const input = app.querySelector("#media-prompt");
   const prompt = input?.value.trim();
-  if (!prompt) {
-    input?.focus();
-    return;
-  }
+  if (!prompt) { input?.focus(); return; }
   const endpoint = state.mode === "image" ? "/api/media/image" : "/api/media/video";
   const button = app.querySelector("#media-button");
   button.disabled = true;
   button.textContent = "در حال بررسی...";
   try {
     const response = await fetch(`${API_BASE}${endpoint}`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ prompt })
+      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ prompt })
     });
     const data = await response.json().catch(() => ({}));
     window.alert(data.message || "سرویس تولید رسانه هنوز متصل نشده است.");
@@ -187,9 +192,6 @@ function escapeHtml(value) {
 }
 
 render();
-
 if ("serviceWorker" in navigator && import.meta.env.PROD) {
-  window.addEventListener("load", () => {
-    navigator.serviceWorker.register("/sw.js").catch(() => {});
-  });
+  window.addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(() => {}));
 }
