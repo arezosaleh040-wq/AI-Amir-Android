@@ -25,7 +25,7 @@ function render() {
           <span class="brand-mark">A</span>
           <span><strong>AI AMIR</strong><small>دستیار هوشمند فارسی</small></span>
         </a>
-        <div class="status"><i></i><span>نسخهٔ اولیه</span></div>
+        <div class="status waiting" id="connection-status"><i></i><span>در حال بررسی اتصال…</span></div>
       </header>
       <main>
         <section class="hero">
@@ -68,6 +68,25 @@ function render() {
     });
   } else {
     app.querySelector("#media-button")?.addEventListener("click", sendMedia);
+  }
+  checkApiStatus();
+}
+
+async function checkApiStatus() {
+  const status = app.querySelector("#connection-status");
+  if (!status) return;
+  try {
+    const response = await fetch(`${API_BASE}/api/health`, { signal: AbortSignal.timeout(5000) });
+    if (!response.ok) throw new Error("API unavailable");
+    const health = await response.json();
+    const chatReady = health.services?.chat === "configured";
+    status.className = `status ${chatReady ? "ready" : "waiting"}`;
+    status.querySelector("span").textContent = chatReady
+      ? "اتصال هوش مصنوعی آماده است"
+      : "سرور هست؛ کلید هوش مصنوعی تنظیم نشده";
+  } catch {
+    status.className = "status offline";
+    status.querySelector("span").textContent = "سرور هنوز متصل نیست";
   }
 }
 
