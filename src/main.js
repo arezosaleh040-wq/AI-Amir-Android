@@ -102,7 +102,7 @@ function renderChat() {
       <textarea id="chat-input" rows="2" placeholder="پیامت را اینجا بنویس..."></textarea>
       <button id="send-button" class="send-button" ${state.busy ? "disabled" : ""}>ارسال <span>↑</span></button>
     </div>
-    <p class="hint">برای رفتن به خط بعد، از Shift + Enter استفاده کن.</p>
+    <p class="hint">برای خط بعد Shift + Enter را بزن. رمزها و اطلاعات محرمانه را در چت وارد نکن.</p>
   `;
 }
 
