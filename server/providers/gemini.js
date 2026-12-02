@@ -36,8 +36,13 @@ function providerError(payload, response) {
 
 function requestBody(message, history, maxChars) {
   return {
+    systemInstruction: {
+      parts: [{
+        text: "تو دستیار هوشمند AI AMIR هستی. به زبان کاربر پاسخ بده و اگر کاربر فارسی نوشت، فارسی روان و درست بنویس. پاسخ را مستقیم و روشن شروع کن؛ برای پرسش ساده کوتاه جواب بده و فقط وقتی لازم است توضیح مفصل بده. از مقدمه‌های طولانی و تکرار پرسش خودداری کن. اگر پاسخ را نمی‌دانی، صادقانه بگو."
+      }]
+    },
     contents: normalizeHistory(message, history, maxChars),
-    generationConfig: { temperature: 0.7, maxOutputTokens: 1024 }
+    generationConfig: { temperature: 0.5, maxOutputTokens: 768 }
   };
 }
 
