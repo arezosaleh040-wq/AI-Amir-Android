@@ -75,7 +75,7 @@ app.post("/api/chat", createRateLimiter({ windowMs: 60_000, max: 12 }), async (r
   const message = validateChat(req, res);
   if (!message) return;
   try {
-    const result = await generateReply({ message, history: req.body?.history, maxChars: maxMessageChars });
+    const result = await generateReply({ message, history: req.body?.history, profile: req.body?.profile, maxChars: maxMessageChars });
     return res.json(result);
   } catch (error) {
     return sendChatError(res, error);
@@ -87,7 +87,7 @@ app.post("/api/chat/stream", createRateLimiter({ windowMs: 60_000, max: 12 }), a
   if (!message) return;
   try {
     // Open upstream first so quota/configuration errors can still use normal HTTP status codes.
-    const chunks = await openReplyStream({ message, history: req.body?.history, maxChars: maxMessageChars });
+    const chunks = await openReplyStream({ message, history: req.body?.history, profile: req.body?.profile, maxChars: maxMessageChars });
     res.status(200);
     res.set({
       "Content-Type": "text/event-stream; charset=utf-8",
