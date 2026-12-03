@@ -6,6 +6,7 @@ const API_BASE = (import.meta.env.VITE_API_BASE_URL || "").replace(/\/+$/, "");
 const state = {
   mode: "chat",
   busy: false,
+  profile: loadProfile(),
   messages: [
     { role: "assistant", text: "سلام! من AI AMIR هستم. پیام‌هایت را بنویس تا بعد از اتصال امن موتور هوش مصنوعی پاسخ بدهم." }
   ]
@@ -55,6 +56,18 @@ function render() {
     state.mode = button.dataset.mode;
     render();
   }));
+  app.querySelector("#profile-form")?.addEventListener("submit", (event) => {
+    event.preventDefault();
+    state.profile = {
+      name: app.querySelector("#profile-name")?.value.trim().slice(0, 40) || "",
+      tone: app.querySelector("#profile-tone")?.value || "friendly",
+      detail: app.querySelector("#profile-detail")?.value || "balanced"
+    };
+    try { localStorage.setItem("ai-amir-profile-v1", JSON.stringify(state.profile)); } catch {}
+    render();
+    const note = app.querySelector("#profile-saved");
+    if (note) note.textContent = "ترجیحات روی همین دستگاه ذخیره شد.";
+  });
   if (state.mode === "chat") {
     app.querySelector("#chat-form")?.addEventListener("submit", (event) => {
       event.preventDefault();
@@ -92,6 +105,28 @@ async function checkApiStatus() {
 
 function renderChat() {
   return `
+    <details class="profile-panel">
+      <summary>تنظیمات شخصی پاسخ‌گویی <span>ذخیره روی همین دستگاه</span></summary>
+      <form id="profile-form" class="profile-form">
+        <label>نام دلخواه <input id="profile-name" maxlength="40" value="${escapeHtml(state.profile.name)}" placeholder="مثلاً امیر"></label>
+        <label>لحن پاسخ
+          <select id="profile-tone">
+            <option value="friendly" ${state.profile.tone === "friendly" ? "selected" : ""}>صمیمی و محترمانه</option>
+            <option value="formal" ${state.profile.tone === "formal" ? "selected" : ""}>رسمی و حرفه‌ای</option>
+            <option value="concise" ${state.profile.tone === "concise" ? "selected" : ""}>کوتاه و مستقیم</option>
+          </select>
+        </label>
+        <label>میزان توضیح
+          <select id="profile-detail">
+            <option value="balanced" ${state.profile.detail === "balanced" ? "selected" : ""}>متناسب با سؤال</option>
+            <option value="brief" ${state.profile.detail === "brief" ? "selected" : ""}>مختصر</option>
+            <option value="detailed" ${state.profile.detail === "detailed" ? "selected" : ""}>مرحله‌به‌مرحله و کامل</option>
+          </select>
+        </label>
+        <button class="profile-save" type="submit">ذخیرهٔ ترجیحات</button>
+      </form>
+      <p id="profile-saved" class="profile-note">این اطلاعات فقط در حافظهٔ محلی همین دستگاه می‌ماند.</p>
+    </details>
     <div class="messages" id="messages">
       ${state.messages.map((message) => `<article class="message ${message.role}"><span class="avatar">${message.role === "assistant" ? "A" : "شما"}</span><p>${escapeHtml(message.text)}</p></article>`).join("")}
     </div>
@@ -137,6 +172,7 @@ async function sendChat() {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         message: messageText,
+        profile: state.profile,
         history: state.messages.slice(0, -1).slice(-16).map(({ role, text }) => ({ role, text }))
       })
     });
@@ -208,6 +244,18 @@ async function sendMedia() {
     button.disabled = false;
     button.innerHTML = 'ثبت ایده <span>✦</span>';
   }
+}
+
+function loadProfile() {
+  const defaults = { name: "", tone: "friendly", detail: "balanced" };
+  try {
+    const saved = JSON.parse(localStorage.getItem("ai-amir-profile-v1") || "null");
+    return {
+      name: typeof saved?.name === "string" ? saved.name.slice(0, 40) : defaults.name,
+      tone: ["friendly", "formal", "concise"].includes(saved?.tone) ? saved.tone : defaults.tone,
+      detail: ["balanced", "brief", "detailed"].includes(saved?.detail) ? saved.detail : defaults.detail
+    };
+  } catch { return defaults; }
 }
 
 function escapeHtml(value) {
