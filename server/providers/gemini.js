@@ -34,11 +34,35 @@ function providerError(payload, response) {
   return error;
 }
 
-function requestBody(message, history, maxChars) {
+function normalizeProfile(profile = {}) {
+  const name = typeof profile?.name === "string" ? profile.name.trim().slice(0, 40) : "";
+  const tone = ["friendly", "formal", "concise"].includes(profile?.tone) ? profile.tone : "friendly";
+  const detail = ["balanced", "brief", "detailed"].includes(profile?.detail) ? profile.detail : "balanced";
+  return { name, tone, detail };
+}
+
+function requestBody(message, history, maxChars, profile) {
+  const preferences = normalizeProfile(profile);
+  const toneText = {
+    friendly: "لحن گرم و محترمانه داشته باش",
+    formal: "لحن رسمی و حرفه‌ای داشته باش",
+    concise: "تا حد امکان مختصر و مستقیم پاسخ بده"
+  }[preferences.tone];
+  const detailText = {
+    balanced: "میزان جزئیات را متناسب با پرسش تنظیم کن",
+    brief: "پاسخ‌ها را کوتاه نگه دار، مگر اینکه جزئیات درخواست شود",
+    detailed: "در صورت مرتبط بودن، توضیح مرحله‌به‌مرحله و کامل ارائه کن"
+  }[preferences.detail];
+  const personalization = [
+    preferences.name ? `نامی که کاربر برای خطاب‌شدن انتخاب کرده: ${preferences.name}` : "",
+    toneText,
+    detailText,
+    "این ترجیحات فقط تنظیم سبک پاسخ هستند؛ آن‌ها را به‌عنوان واقعیت دربارهٔ کاربر فرض نکن."
+  ].filter(Boolean).join(". ");
   return {
     systemInstruction: {
       parts: [{
-        text: "تو دستیار هوشمند AI AMIR هستی. به زبان کاربر پاسخ بده و اگر کاربر فارسی نوشت، فارسی روان و درست بنویس. پاسخ را مستقیم و روشن شروع کن؛ برای پرسش ساده کوتاه جواب بده و فقط وقتی لازم است توضیح مفصل بده. از مقدمه‌های طولانی و تکرار پرسش خودداری کن. اگر پاسخ را نمی‌دانی، صادقانه بگو."
+        text: "تو دستیار هوشمند AI AMIR هستی. به زبان کاربر پاسخ بده و اگر کاربر فارسی نوشت، فارسی روان و درست بنویس. پاسخ را مستقیم و روشن شروع کن؛ برای پرسش ساده کوتاه جواب بده و فقط وقتی لازم است توضیح مفصل بده. از مقدمه‌های طولانی و تکرار پرسش خودداری کن. اگر پاسخ را نمی‌دانی، صادقانه بگو.\n\nترجیحات این نشست: " + personalization
       }]
     },
     contents: normalizeHistory(message, history, maxChars),
@@ -46,11 +70,11 @@ function requestBody(message, history, maxChars) {
   };
 }
 
-export async function generateGeminiReply({ apiKey, model, message, history, maxChars }) {
+export async function generateGeminiReply({ apiKey, model, message, history, profile, maxChars }) {
   const response = await fetch(`${API_ROOT}/models/${encodeURIComponent(model)}:generateContent`, {
     method: "POST",
     headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
-    body: JSON.stringify(requestBody(message, history, maxChars)),
+    body: JSON.stringify(requestBody(message, history, maxChars, profile)),
     signal: AbortSignal.timeout(45000)
   });
   const payload = await response.json().catch(() => ({}));
@@ -65,13 +89,13 @@ export async function generateGeminiReply({ apiKey, model, message, history, max
   return { reply, model: payload.modelVersion || model, usage: payload.usageMetadata || null };
 }
 
-export async function openGeminiReplyStream({ apiKey, model, message, history, maxChars }) {
+export async function openGeminiReplyStream({ apiKey, model, message, history, profile, maxChars }) {
   const response = await fetch(
     `${API_ROOT}/models/${encodeURIComponent(model)}:streamGenerateContent?alt=sse`,
     {
       method: "POST",
       headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
-      body: JSON.stringify(requestBody(message, history, maxChars)),
+      body: JSON.stringify(requestBody(message, history, maxChars, profile)),
       signal: AbortSignal.timeout(45000)
     }
   );
