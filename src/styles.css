@@ -50,3 +50,14 @@ footer{text-align:center;color:#596681;padding:0 0 24px;font-size:10px}footer sp
 .status.ready i{background:#45d69a;box-shadow:0 0 12px #45d69a}
 .status.waiting i{background:#e8bc5c;box-shadow:0 0 12px #e8bc5c}
 .status.offline i{background:#ef7180;box-shadow:0 0 12px #ef7180}
+
+.profile-panel{margin:12px 0;border:1px solid #293550;border-radius:13px;background:#0b1220;padding:11px 13px}
+.profile-panel summary{cursor:pointer;color:#c9c5ff;font-size:11px;font-weight:700;list-style:none}
+.profile-panel summary::-webkit-details-marker{display:none}
+.profile-panel summary span{float:left;color:#7f8ba9;font-size:9px;font-weight:400}
+.profile-form{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-top:13px}
+.profile-form label{display:grid;gap:5px;color:#9ca9c5;font-size:10px}
+.profile-form input,.profile-form select{width:100%;min-width:0;border:1px solid #2b3650;border-radius:9px;background:#111b2d;color:#f3f5ff;padding:9px;font:inherit;font-size:11px}
+.profile-save{grid-column:1/-1;border:0;border-radius:9px;padding:10px;background:#6e68c9;color:white;font:inherit;font-size:11px;font-weight:700}
+.profile-note{margin:8px 0 0;color:#7785a2;font-size:9px}
+@media(max-width:600px){.profile-form{grid-template-columns:1fr}}
